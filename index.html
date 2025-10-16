@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Canvas Interaction</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: #eee;
+    }
+
+    canvas {
+      border: 2px solid #333;
+      background-color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="myCanvas" width="400" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById("myCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let x = 200;
+    let y = 200;
+    let radius = 40;
+    let color = "blue";
+
+    function drawCircle() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    // Initial draw
+    drawCircle();
+
+    // Change color on click
+    canvas.addEventListener("click", () => {
+      color = color === "blue" ? "red" : "blue";
+      drawCircle();
+    });
+  </script>
+
+</body>
+</html>
