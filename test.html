@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Tester</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button.reject {
+            background-color: #f44336;
+        }
+        #response {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            min-height: 50px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Request Management System</h1>
+    
+    <div class="form-group">
+        <h2>Submit New Request</h2>
+        <label for="email">Your Email:</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+        
+        <label for="requestData">Request Details:</label>
+        <textarea id="requestData" rows="4" required></textarea>
+        
+        <button onclick="submitRequest()">Submit Request</button>
+    </div>
+
+    <div class="form-group">
+        <h2>Admin Actions</h2>
+        <label for="requestId">Request ID:</label>
+        <input type="text" id="requestId" placeholder="Enter request ID">
+        
+        <div>
+            <button onclick="approveRequest()">Approve Request</button>
+            <button class="reject" onclick="rejectRequest()">Reject Request</button>
+        </div>
+    </div>
+
+    <div id="response">
+        <p>Response will appear here...</p>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000';
+        
+        async function submitRequest() {
+            const email = document.getElementById('email').value;
+            const requestData = document.getElementById('requestData').value;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/submit-request`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, requestData })
+                });
+                
+                const result = await response.json();
+                document.getElementById('response').innerHTML = `
+                    <p><strong>Status:</strong> ${response.status} ${response.statusText}</p>
+                    <pre>${JSON.stringify(result, null, 2)}</pre>
+                    ${result.requestId ? `<p>Request ID: ${result.requestId}</p>` : ''}
+                `;
+            } catch (error) {
+                document.getElementById('response').innerHTML = `Error: ${error.message}`;
+            }
+        }
+
+        async function approveRequest() {
+            const requestId = document.getElementById('requestId').value;
+            if (!requestId) {
+                alert('Please enter a request ID');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/approve-request/${requestId}`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                document.getElementById('response').innerHTML = `
+                    <p><strong>Status:</strong> ${response.status} ${response.statusText}</p>
+                    <pre>${JSON.stringify(result, null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('response').innerHTML = `Error: ${error.message}`;
+            }
+        }
+
+        async function rejectRequest() {
+            const requestId = document.getElementById('requestId').value;
+            if (!requestId) {
+                alert('Please enter a request ID');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/reject-request/${requestId}`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                document.getElementById('response').innerHTML = `
+                    <p><strong>Status:</strong> ${response.status} ${response.statusText}</p>
+                    <pre>${JSON.stringify(result, null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('response').innerHTML = `Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
